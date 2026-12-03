@@ -50,7 +50,7 @@ const buildCases = () => {
     {
       id: 0, title: 'Das verschwundene Glöckchen', place: 'Brunnen', scene: 'marktplatz', tool: 'lupe_sprung',
       steps: [
-        D('erz', 'Es gibt Tage, an denen in Bärlingen rein gar nichts passiert. Die Enten schwimmen im Brunnen. Und Herr Bühler redet mit seinen Gipfeli.', { scene: { name: 'marktplatz', opts: { bell: true } }, pause: 1400 }),
+        D('erz', 'Es gibt Tage, an denen in Bärlingen rein gar nichts passiert. Die Enten schwimmen auf dem See. Der Brunnen plätschert. Und Herr Bühler redet mit seinen Gipfeli.', { scene: { name: 'marktplatz', opts: { bell: true, ducks: false } }, pause: 1400 }),
         D('erz', 'Und dann gibt es Tage wie diesen.', { scene: { name: 'gartenhaus', opts: { actors: [NINO] } } }),
         D('nino', 'Ohne Sonnenbrille bin ich nur Nino. Mit Sonnenbrille bin ich Agent 0815. Vom S G D. Dem Schweizerischen Geheim-Dienst.', { anim: 'brille' }),
         D('mila', 'Ich bin jetzt auch ein Agent!', { scene: { name: 'gartenhaus', opts: { actors: [NINO, { who: 'mila', x: 105, y: 292, h: 140, enter: 'left' }] } }, sfx: 'pop' }),
@@ -89,7 +89,7 @@ const buildCases = () => {
           hint: { who: 'leyla', text: 'Frau Gerber hat gesagt: weiss. Und gross.' },
         },
         D('gerber', 'Das Bärglöckchen ist echtes Silber. Uralt. Stell die richtigen Fragen. Das hat dein Grossvater auch immer gemacht.', { scene: { name: 'marktplatz', opts: { bell: false, actors: [{ who: 'gerber', x: 90, y: 292, h: 170 }, { who: 'nino', x: 320, y: 292, h: 150 }] } } }),
-        D('schlatter', 'Ich war wegen einer Kuckucksuhr in Bärlingen. Danach habe ich im Restaurant gegessen. Den ganzen Abend. Fragen Sie die Wirtin.', { scene: { name: 'schlatter', opts: { actors: [{ who: 'schlatter', x: 300, y: 292, h: 175 }, NINO_L, { who: 'leyla', x: 165, y: 292, h: 140 }] } } }),
+        D('schlatter', 'Ich war wegen einer Kuckucksuhr in Bärlingen. Eine Frau Imhof wollte ihre alte Uhr verkaufen. Ich habe bei ihr vorbeigeschaut, und danach im Restaurant gegessen. Den ganzen Abend. Fragen Sie die Wirtin.', { scene: { name: 'schlatter', opts: { actors: [{ who: 'schlatter', x: 300, y: 292, h: 175 }, NINO_L, { who: 'leyla', x: 165, y: 292, h: 140 }] } } }),
         D('nino', 'Eine Kuckucksuhr. Ein Restaurant. Das klingt alles ganz normal. Agent 0815 steckt fest.', { scene: { name: 'gartenhaus', opts: { fx: 'dusk', actors: [NINO] } } }),
         D('opa', 'Wenn du nicht weiterweisst: Wer hatte NICHTS davon?', { sfx: 'whoosh' }),
         {
