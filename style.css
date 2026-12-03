@@ -355,3 +355,12 @@ body.speaking .bubble-row .portrait, body.speaking .map-foot .portrait { animati
   .btn-xl { font-size: 2rem; padding: 24px 56px; min-height: 88px; }
 }
 
+/* Hochkant-Handy: Fall-Bildschirm mittig statt oben kleben, Figur in der Sprechblase grösser */
+@media (orientation: portrait) {
+  .screen.case { justify-content: center; padding-top: 0; padding-bottom: 6dvh; }
+  .screen.case .scene-wrap { margin: 0 -4px; }
+}
+@media (orientation: portrait) and (min-height: 740px) {
+  .bubble-row .portrait { width: 96px; flex-basis: 96px; }
+  .bubble { min-height: 84px; }
+}
