@@ -9,6 +9,7 @@
   let cur = { caseId: null, step: 0 };
   window.__cur = () => ({ c: cur.caseId, s: cur.step, m: !!stage.querySelector('.map-wrap') });
   window.__jump = i => { cur.step = i; renderStep(); };
+  window.__step = () => cur.caseId == null ? null : JSON.parse(JSON.stringify(CASES[cur.caseId].steps[cur.step] || null));
   window.__steps = () => cur.caseId == null ? null : CASES[cur.caseId].steps.map(s => s.type);
 
   function load() { try { return Object.assign({ done: [], unlocked: 1, sound: true }, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (e) { return { done: [], unlocked: 1, sound: true }; } }
@@ -709,10 +710,10 @@
       const go = () => step.final ? renderEnd() : renderMap(true);
       tapToSkip(go);
       const t0 = stepToken;
-      await sleep(300); sfx('stamp'); $('#stamp').classList.add('in'); await sleep(500); sfx('fanfare'); sfx('confetti');
+      await sleep(300); if (t0 !== stepToken) return; sfx('stamp'); $('#stamp').classList.add('in'); await sleep(500); if (t0 !== stepToken) return; sfx('fanfare'); sfx('confetti');
       await say(`Fall Nummer ${c.id + 1}: ${c.title}. Erledigt. Note: ${note}.`, 'nino'); if (t0 !== stepToken) return;
       if (step.zettel) {
-        const z = $('#zettel'); z.classList.add('in'); sfx('whoosh'); await sleep(700);
+        const z = $('#zettel'); z.classList.add('in'); sfx('whoosh'); await sleep(700); if (t0 !== stepToken) return;
         $('#zettel-replay').onclick = () => { sfx('tap'); say(step.zettel.text, 'opa'); };
         await say(step.zettel.text, 'opa'); if (t0 !== stepToken) return;
       }
