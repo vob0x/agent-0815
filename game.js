@@ -58,7 +58,8 @@
     const iv = setInterval(() => { if (hero && hero.isConnected) { hero.classList.remove('rutscht'); void hero.getBBox(); hero.classList.add('rutscht'); } else clearInterval(iv); }, 5000);
     $('#btn-play').onclick = async () => {
       try { A.ensure(); S.warmup(); applySound(); sfx('klack'); } catch (e) { console.warn('Audio-Start', e); }
-      renderMap(true);
+      const b = $('#btn-play'); b.disabled = true; b.classList.add('loading');
+      await probe; renderMap(true);
     };
   }
   window.addEventListener('error', e => console.error('Agent0815', e.message));
@@ -778,5 +779,9 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) { S.stop(); } });
 
   applyText();
-  Art.probeImages().then(() => { CASES = buildCases(); renderStart(); });
+  // Startbild sofort zeigen; alle übrigen Bilder laden im Hintergrund (Fälle werden erst danach gebaut)
+  const probe = Art.probeImages().then(() => { CASES = buildCases(); });
+  window.__ready = probe;
+  const firstImg = new Promise(res => { const i = new Image(); i.onload = i.onerror = res; i.src = './fig_nino.png'; setTimeout(res, 1500); });
+  firstImg.then(renderStart);
 })();

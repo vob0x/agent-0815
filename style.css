@@ -364,3 +364,5 @@ body.speaking .bubble-row .portrait, body.speaking .map-foot .portrait { animati
   .bubble-row .portrait { width: 96px; flex-basis: 96px; }
   .bubble { min-height: 84px; }
 }
+.btn.loading { animation: btnwait 1s ease-in-out infinite; }
+@keyframes btnwait { 50% { opacity: .6; } }
