@@ -9,6 +9,7 @@
   let cur = { caseId: null, step: 0 };
   window.__cur = () => ({ c: cur.caseId, s: cur.step, m: !!stage.querySelector('.map-wrap') });
   window.__jump = i => { cur.step = i; renderStep(); };
+  window.__steps = () => cur.caseId == null ? null : CASES[cur.caseId].steps.map(s => s.type);
 
   function load() { try { return Object.assign({ done: [], unlocked: 1, sound: true }, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (e) { return { done: [], unlocked: 1, sound: true }; } }
   function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
@@ -53,13 +54,13 @@
         <p class="hint-small">Für Kinder ab dem Kindergarten. Alles wird vorgelesen.</p>
       </section>`;
     const hero = stage.querySelector('.hero .brille');
-    setInterval(() => { if (hero && hero.isConnected) { hero.classList.remove('rutscht'); void hero.getBBox(); hero.classList.add('rutscht'); } }, 5000);
+    const iv = setInterval(() => { if (hero && hero.isConnected) { hero.classList.remove('rutscht'); void hero.getBBox(); hero.classList.add('rutscht'); } else clearInterval(iv); }, 5000);
     $('#btn-play').onclick = async () => {
       try { A.ensure(); S.warmup(); applySound(); sfx('klack'); } catch (e) { console.warn('Audio-Start', e); }
       renderMap(true);
     };
-    window.addEventListener('error', e => console.error('Agent0815', e.message));
   }
+  window.addEventListener('error', e => console.error('Agent0815', e.message));
 
   // ---------- Karte ----------
   function progressMap() { return CASES.map((c, i) => state.done.includes(i) ? 'done' : i < state.unlocked ? 'open' : 'locked'); }
@@ -749,6 +750,7 @@
       ${tog('p-music', 'Musik', state.music !== false)}${tog('p-sfx', 'Geräusche', state.sfx !== false)}${tog('p-voice', 'Sprachausgabe', state.voice !== false)}${tog('p-text', 'Text anzeigen (für Leser)', !!state.showText)}
       <p class="small">Stimme: ${S.available() ? esc(S.voiceName) : 'Keine Sprachausgabe in diesem Browser'}</p>
       <p class="small">Fortschritt: ${state.done.length} von ${CASES.length} Fällen gelöst.</p>
+      <p class="small" id="p-offline">${offlineText()}</p>
       <div class="modal-actions">
         ${deferredInstall ? '<button class="btn btn-secondary" id="p-install">App installieren</button>' : ''}
         <button class="btn btn-secondary" id="p-reset">Fortschritt löschen</button>
@@ -765,8 +767,13 @@
   }
 
   // ---------- PWA ----------
+  let offline = null;
+  function offlineText() { return !('serviceWorker' in navigator) ? 'Offline: in diesem Browser nicht möglich.' : !offline ? 'Offline: Stimmen und Bilder werden geladen …' : offline.cached >= offline.total ? 'Offline: alles geladen, das Spiel läuft auch ohne Internet.' : `Offline: ${offline.cached} von ${offline.total} Dateien geladen.`; }
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
-  if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); }
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'offline-status') { offline = e.data; const el = document.getElementById('p-offline'); if (el) el.textContent = offlineText(); } });
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(r => r.active && r.active.postMessage('warm')).catch(() => {}));
+  }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { S.stop(); } });
 
   applyText();
