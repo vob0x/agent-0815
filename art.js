@@ -262,14 +262,14 @@ const Art = (() => {
         const st = progress[s.id] || 'locked';
         const cls = 'spot ' + st;
         const fill = st === 'done' ? '#6DA544' : st === 'open' ? '#F7941D' : '#B9B9B9';
-        return `<g class="${cls}" data-case="${s.id}" transform="translate(${s.x} ${s.y})" role="button" tabindex="0" aria-label="Fall ${s.id + 1}: ${s.label}">
+        return `<g class="${cls}" data-case="${s.id}" transform="translate(${s.x} ${s.y})" role="button" tabindex="0" aria-label="Fall ${s.id + 1}: ${s.label}"><g class="spot-in">
           <circle r="${R + 9}" fill="#fff" opacity=".001"/>
           <circle r="${R}" fill="${fill}" stroke="#fff" stroke-width="5"/>
           <g class="spot-icon" opacity="${st === 'locked' ? 0.5 : 1}" transform="scale(${R / 34})">${s.img && IMG['ico_' + s.img] ? `<image href="${IMG['ico_' + s.img]}" x="-22" y="-22" width="44" height="44"/>` : s.icon}</g>
           <circle cx="${R * 0.7}" cy="${-R * 0.7}" r="13" fill="#fff" stroke="${fill}" stroke-width="3"/><text x="${R * 0.7}" y="${-R * 0.7 + 5}" text-anchor="middle" font-size="15" font-weight="800" fill="${fill}" font-family="Fredoka, Nunito, sans-serif">${s.id + 1}</text>
           ${st === 'done' ? obj.stern(-R * 0.75, -R * 0.75, 1.1) : ''}
           ${st === 'locked' ? `<g transform="translate(0 ${R + 8})"><rect x="-8" y="-6" width="16" height="12" rx="3" fill="#666"/><path d="M-5 -6 V-10 a5 5 0 0 1 10 0 V-6" stroke="#666" stroke-width="3" fill="none"/></g>` : ''}
-        </g>`;
+        </g></g>`;
       }).join('')}
     </svg>`;
   }

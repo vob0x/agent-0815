@@ -41,6 +41,7 @@ npm i playwright                          # einmalig
 python3 -m http.server 8080 &
 node test/play.js http://localhost:8080/  # Screenshots in test/shots/
 node test/solve.js http://localhost:8080/ # spielt alle fünf Fälle mit echten Gesten durch
+node test/hover.js http://localhost:8080/ # Maus-Hover über alle Ziele: nichts darf springen
 ```
 
 Der Test rendert jeden Schritt aller fünf Fälle im iPhone-Viewport und meldet JS-Fehler, fehlende Dateien und Sätze ohne Aufnahme. Danach prüft er den Offline-Betrieb (alle Medien im Cache, Neustart ohne Netz).
