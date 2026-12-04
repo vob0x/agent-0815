@@ -2,27 +2,30 @@
 
 Interaktives Detektiv-Spiel zum Kinderbuch «Agent 0815». PWA, mobile-first, ohne Build-Schritt, ohne Abhängigkeiten.
 
-**Zielgruppe:** Kindergarten bis 2. Klasse. Alles wird vorgelesen, kein Lesen nötig.
+**Zielgruppe:** Kindergarten bis 2. Klasse. Alles wird vorgelesen, kein Lesen nötig. Agent 0815 (Nino) führt durch das Spiel.
 
-## Fünf Fälle (MVP)
+## Fünf Fälle
 
-| # | Fall | Ort | Mechanik | Lernziel |
-|---|------|-----|----------|----------|
-| 1 | Das verschwundene Glöckchen | Brunnen | Spuren suchen mit der Zwinkerlupe, Verdächtigen wählen | Genau hinschauen |
-| 2 | Der falsche Bäcker | Bäckerei | Unterschiede finden, Stimme erkennen (nur Hören) | Genau hinhören |
-| 3 | Die verschwundenen Enten | See | Geräusch-Reihenfolge merken (3 Runden), lautestes Geräusch wählen | Hörgedächtnis |
-| 4 | Das verschwundene Velo | Schule | Spur der Reihe nach antippen, Velo nach Merkmalen finden | Reihenfolge, Merkmale kombinieren |
-| 5 | Opas geheimer Zettel | Gartenhaus | Unsichtbare Tinte freirubbeln, Orte in Reihenfolge 1–4 antippen, lockeres Brett finden | Zahlen 1–4, Zuordnen |
+| # | Fall | Buch |
+|---|------|------|
+| 1 | Das verschwundene Glöckchen | Geschichte 01 |
+| 2 | Der falsche Bäcker | Geschichte 02 |
+| 3 | Der verschwundene Kater | Geschichte 03 |
+| 4 | Das Geheimnis am See | Geschichte 04 |
+| 5 | Die vertauschten Uhren | Geschichte 05 |
 
-## Technik
+Die Fälle folgen den Final-Fassungen der Geschichten (Inhalt, Reihenfolge, Fakten), kindgerecht gekürzt. Mundart bleibt wie im Buch.
 
-- `index.html`, `css/style.css`, `js/*.js` — reine Web-Standards
-- `js/audio.js` — Musik und Geräusche prozedural mit Web Audio (keine Audiodateien)
-- `js/speech.js` — Sprachausgabe über die Web Speech API (Stimme des Geräts, bevorzugt de-CH)
-- `js/art.js` — alle Figuren und Kulissen als Inline-SVG
-- `js/cases.js` — die Fälle als Daten (Dialoge, Rätsel, Lösungen)
-- `js/game.js` — Spiel-Engine (Karte, Schrittfolge, Rätseltypen, Belohnung, Elternbereich)
-- `sw.js`, `manifest.webmanifest` — Offline-Fähigkeit und «Zum Home-Bildschirm»
+## Dateien (alles im Hauptordner)
+
+- `index.html`, `style.css` — Spiel
+- `game.js` — Spiel-Engine (Karte, Schrittfolge, Rätseltypen, Belohnung, Elternbereich)
+- `cases.js` — die Fälle als Daten (Dialoge, Rätsel, Lösungen)
+- `scene.js`, `art.js` — Kulissen (`scene_*.jpg`), Figuren (`fig_*.png`), Gegenstände (`ico_*.png`), SVG-Ersatz
+- `speech.js` — Stimmen: aufgenommene MP3 (`v_<hash>.mp3`, Zuordnung Sprecher|Satz in `voice_manifest.json`); fehlt eine Aufnahme, liest die Gerätestimme
+- `audio.js` — Musik und Geräusche prozedural mit Web Audio
+- `sw.js`, `manifest.webmanifest`, `icon-*.png` — Installierbarkeit und Offline-Betrieb. Der Service Worker lädt nach dem ersten Start alle Stimmen im Hintergrund; der Stand steht im Elternbereich.
+- `buch.html`, `buch*.js`, `buch.css`, `buch_g1_*.jpg` — Hörbuch-Vorschau (Geschichte 1), vom Spiel nicht verlinkt
 
 ## Lokal starten
 
@@ -34,16 +37,16 @@ python3 -m http.server 8080
 ## Test
 
 ```
-npm i playwright   # einmalig
-node test/play.js  # spielt alle fünf Fälle im iPhone-Viewport durch, Screenshots in test/shots/
+npm i playwright                          # einmalig
+python3 -m http.server 8080 &
+node test/play.js http://localhost:8080/  # Screenshots in test/shots/
+node test/solve.js http://localhost:8080/ # spielt alle fünf Fälle mit echten Gesten durch
 ```
 
-## Deployment auf GitHub Pages
+Der Test rendert jeden Schritt aller fünf Fälle im iPhone-Viewport und meldet JS-Fehler, fehlende Dateien und Sätze ohne Aufnahme. Danach prüft er den Offline-Betrieb (alle Medien im Cache, Neustart ohne Netz).
 
-Repo anlegen, Inhalt pushen, unter *Settings → Pages* den Branch `main` (Ordner `/`) wählen. Alle Pfade sind relativ, kein Build nötig.
+## Neue Version veröffentlichen
 
-## Bekannte Grenzen des MVP
-
-- Stimmen kommen vom Gerät (iOS/Android/Chrome). Qualität schwankt; kein echter Sprecher.
-- Musik/Geräusche sind synthetisch. Eine professionelle Soundkulisse braucht produzierte Audiodateien.
-- Figuren sind einfache Vektor-Illustrationen, kein finales Charakterdesign.
+1. Bei jeder Änderung an Code oder Bildern `VERSION` in `sw.js` erhöhen, sonst sehen installierte Apps die alte Fassung.
+2. Neue Stimmen: `GEMINI_API_KEY=… python3 tools/tts.py` liest alle Sätze aus `cases.js` (über `tools/lines.js`), spricht fehlende mit Gemini TTS ein (eine feste Stimme pro Figur) und trägt sie in `voice_manifest.json` ein. Den Schlüssel nie einchecken.
+3. Nach `main` pushen; GitHub Pages veröffentlicht den Hauptordner.

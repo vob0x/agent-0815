@@ -110,7 +110,7 @@ const Art = (() => {
   const IMG = {}; const RATIO = {};
   const IMG_FILES = {
     nino: './fig_nino.png', mila: './fig_mila.png', leyla: './fig_leyla.png', brunner: './fig_brunner.png', buehler: './fig_buehler.png',
-    buehler_falsch: './fig_buehler_bruder.png', nino_brille: './fig_nino_brille.png', gerber: './fig_gerber.png', kummer: './fig_kummer.png', schlatter: './fig_schlatter.png', opa: './fig_opa.png',
+    nino_brille: './fig_nino_brille.png', gerber: './fig_gerber.png', kummer: './fig_kummer.png', schlatter: './fig_schlatter.png', opa: './fig_opa.png',
     scene_marktplatz: './scene_marktplatz.jpg', scene_baeckerei: './scene_baeckerei.jpg', scene_see: './scene_see.jpg', scene_schule: './scene_schule.jpg', scene_gartenhaus: './scene_gartenhaus.jpg',
     karte: './karte_v2.jpg', enten: './enten.png',
     ...Object.fromEntries(['glocke','gipfeli','schraubenzieher','koffer','kaffee','schraube','katze','posaune','postauto','zahnrad','lupe','mappe','velo_a','velo_b','velo_c','velo_d'].map(n => ['ico_' + n, `./ico_${n}.png`])),
@@ -132,11 +132,13 @@ const Art = (() => {
   Object.assign(IMG, IMG_FILES);
   // Neue Vollversions-Assets: erst nach erfolgreichem Laden registrieren (Datei fehlt evtl. noch)
   const IMG_OPTIONAL = {
-    scene_werkstatt: './scene_werkstatt.jpg', scene_schlatter: './scene_schlatter.jpg', scene_schulflur: './scene_schulflur.jpg',
-    scene_markt: './scene_markt.jpg', scene_hinterhof: './scene_hinterhof.jpg', scene_kirchplatz: './scene_kirchplatz.jpg', scene_museum: './scene_museum.jpg', scene_anschlagbrett: './scene_anschlagbrett.jpg', scene_gemeinde: './scene_gemeinde.jpg', scene_markt_hinter: './scene_markt_hinter.jpg', scene_altersheim: './scene_altersheim.jpg',
-    enten_schwimmen: './enten_schwimmen.png', katze: './fig_katze.png', ico_katze: './fig_katze.png', ico_kuh: './ico_kuh.png',
-    imhof: './fig_imhof.png', zuercher: './fig_zuercher.png', andermatt: './fig_andermatt.png', mama: './fig_mama.png', vogel: './fig_vogel.png', luca: './fig_luca.png', frau1: './fig_frau1.png', frau2: './fig_frau2.png',
-    ...Object.fromEntries(['silberglocke','lieferwagen','auto_rost','muenzen','notizbuch','lupe_sprung','eckengucker','lauschtrichter','generalschluessel','nachtbrille','kasse','schachtel','spaten','kiste','taschenuhr','draht','zettel','pinsel','sonnenbrille','feldstecher','trillerpfeife'].map(n => ['ico_' + n, `./ico_${n}.png`])),
+    scene_werkstatt: './scene_werkstatt.jpg', scene_schulflur: './scene_schulflur.jpg', scene_schlatter: './scene_schlatter.jpg',
+    scene_hinterhof: './scene_hinterhof.jpg', scene_museum: './scene_museum.jpg', scene_gemeinde: './scene_gemeinde.jpg',
+    ...Object.fromEntries(['baeckerei_abend', 'seestrasse', 'steg', 'restaurant', 'altpapier', 'gemeindesaal', 'uhrenmuseum', 'gemeindehaus'].map(n => ['scene_' + n, `./scene_${n}.jpg`])),
+    enten_schwimmen: './enten_schwimmen.png', katze: './fig_katze.png', ico_katze: './fig_katze.png',
+    imhof: './fig_imhof.png', mama: './fig_mama.png',
+    ...Object.fromEntries(['moser', 'schrotthaendler', 'gerster', 'waelti', 'hofer'].map(n => [n, `./fig_${n}.png`])),
+    ...Object.fromEntries(['silberglocke','lieferwagen','auto_rost','muenzen','notizbuch','lupe_sprung','sonnenbrille','fluestermessgeraet','spurensieb','wahrheitskompass','rueckwaertsuhr','mehlsack','umschlaege','milchkanne','messingklinke','wetterhahn','gutachten','regen','sonne'].map(n => ['ico_' + n, `./ico_${n}.png`])),
   };
   function probeImages(timeout = 8000) {
     const all = Object.entries(IMG_FILES).map(([k, src]) => new Promise(res => { const i = new Image(); i.onload = () => { RATIO[k] = i.naturalWidth / i.naturalHeight; res(); }; i.onerror = () => { delete IMG[k]; res(); }; i.src = src; }));
@@ -152,7 +154,7 @@ const Art = (() => {
   }
   function hasImg(k) { return !!IMG[k]; }
 
-  const NAMES = { erz: 'Erzähler', nino: 'Nino', mila: 'Mila', leyla: 'Leyla', brunner: 'Onkel Brunner', buehler: 'Herr Bühler', buehler_falsch: 'Der Mann', gerber: 'Frau Gerber', kummer: 'Herr Kummer', schlatter: 'Herr Schlatter', opa: 'Opa Ernst', imhof: 'Herr Imhof', zuercher: 'Frau Zürcher', andermatt: 'Frau Andermatt', mama: 'Mama', vogel: 'Herr Vogel', luca: 'Luca', frau1: 'Frau', frau2: 'Frau', katze: 'Büsi' };
+  const NAMES = { erz: 'Erzähler', nino: 'Nino', mila: 'Mila', leyla: 'Leyla', brunner: 'Onkel Brunner', buehler: 'Herr Bühler', buehler_falsch: 'Der Mann', gerber: 'Frau Gerber', kummer: 'Herr Kummer', schlatter: 'Herr Schlatter', opa: 'Opa Ernst', imhof: 'Frau Imhof', mama: 'Mama', katze: 'Büsi', moser: 'Herr Moser', schrotthaendler: 'Der Schrotthändler', gerster: 'Herr Gerster', waelti: 'Herr Wälti', hofer: 'Frau Hofer' };
 
   // ---------- Kleine Objekte ----------
   const obj = {
@@ -236,10 +238,10 @@ const Art = (() => {
     const img = !!IMG.karte;
     const spots = img ? [
       { id: 0, x: 195, y: 330, label: 'Brunnen', img: 'silberglocke', icon: obj.gloeckchen(0, 0, 0.9) },
-      { id: 1, x: 258, y: 282, label: 'Markt', img: 'eckengucker', icon: obj.gipfeli(0, 0, 1) },
-      { id: 2, x: 68, y: 298, label: 'Hinterhof', img: 'lauschtrichter', icon: obj.katze(0, 0, 0.7) },
-      { id: 3, x: 150, y: 122, label: 'Werkstatt', img: 'generalschluessel', icon: obj.schluessel ? obj.schluessel(0, 0, 0.8) : obj.zahnrad(0, 0, 0.7) },
-      { id: 4, x: 288, y: 178, label: 'Gemeindehaus', img: 'nachtbrille', icon: obj.zahnrad(0, 0, 0.7) },
+      { id: 1, x: 125, y: 262, label: 'Bäckerei', img: 'fluestermessgeraet', icon: obj.gipfeli(0, 0, 1) },
+      { id: 2, x: 340, y: 92, label: 'Seestrasse', img: 'spurensieb', icon: obj.katze(0, 0, 0.7) },
+      { id: 3, x: 272, y: 128, label: 'Gemeindehaus', img: 'wahrheitskompass', icon: obj.zahnrad(0, 0, 0.7) },
+      { id: 4, x: 150, y: 118, label: 'Uhrenmuseum', img: 'rueckwaertsuhr', icon: obj.zahnrad(0, 0, 0.7) },
     ] : [
       { id: 0, x: 200, y: 330, label: 'Brunnen', icon: obj.gloeckchen(0, 0, 0.9) },
       { id: 1, x: 90, y: 230, label: 'Bäckerei', icon: obj.gipfeli(0, 0, 1) },

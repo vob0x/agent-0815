@@ -21,15 +21,18 @@
     g1_b27: 'scene_werkstatt', g1_b28: 'scene_werkstatt', g1_b29: 'scene_marktplatz', g1_r5_glocke: 'scene_marktplatz',
     g1_b30: 'scene_marktplatz', g1_b31: 'scene_marktplatz', g1_b32: 'scene_gartenhaus', g1_b33: 'scene_gartenhaus', g1_b34: 'scene_gartenhaus',
   };
-  const ECHT = {}; // id -> true, wenn img/buch/<id>.jpg existiert
+  // Fehlt ein Buchbild, springt der Platzhalter ein (onerror); probeBilder merkt sich fehlende für Hintergründe
+  const FEHLT = {};
   function probeBilder(g) {
     g.szenen.forEach(s => {
-      const id = s.img || (s.raetsel && s.raetsel.img); if (!id || ECHT[id] !== undefined) return;
-      ECHT[id] = false;
-      const im = new Image(); im.onload = () => { ECHT[id] = true; }; im.src = './buch_' + id + '.jpg';
+      const id = s.img || (s.raetsel && s.raetsel.img); if (!id || FEHLT[id] !== undefined) return;
+      FEHLT[id] = false;
+      const im = new Image(); im.onerror = () => { FEHLT[id] = true; }; im.src = './buch_' + id + '.jpg';
     });
   }
-  const bildSrc = id => ECHT[id] ? './buch_' + id + '.jpg' : './' + (PLATZHALTER[id] || 'scene_marktplatz') + '.jpg';
+  const platz = id => './' + (PLATZHALTER[id] || 'scene_marktplatz') + '.jpg';
+  const bildSrc = id => FEHLT[id] ? platz(id) : './buch_' + id + '.jpg';
+  const bildTag = id => `<img src="${bildSrc(id)}" alt="" onerror="this.onerror=null;this.src='${platz(id)}'">`;
 
   // ---------- Sprech-Sequenz ----------
   let token = 0, pausiert = false, warten = null;
@@ -86,7 +89,8 @@
       <section class="b-schirm">
         <div class="logo-wrap"><h1 class="logo">AGENT<br><span>0815</span></h1></div>
         <div class="b-cover">${Art.avatar('nino')}</div>
-        <button class="btn btn-xl" id="b-los"><span class="ico">▶</span></button>
+        <button class="btn btn-xl" id="b-los" aria-label="Hörbuch starten"><span class="ico">▶</span></button>
+        <a class="btn btn-secondary b-zumspiel" href="./index.html" aria-label="Zum Spiel"><span class="ico">🗺️</span></a>
       </section>`;
     $('#b-los').onclick = () => { try { A.ensure(); S.warmup(); A.setMusic(state.musik); } catch (e) {} A.sfx.klack(); renderKapitel(); };
   }
@@ -101,7 +105,7 @@
       const dran = !zu && !fertig;
       const cover = g.szenen.find(s => s.img);
       return `<button class="kap ${zu ? 'zu' : ''} ${fertig ? 'fertig' : ''} ${dran ? 'dran' : ''}" data-g="${i}" ${zu ? 'disabled' : ''}>
-        <div class="kap-bild"><img src="${bildSrc(cover.img)}" alt=""></div>
+        <div class="kap-bild">${bildTag(cover.img)}</div>
         <div class="kap-nr">${g.id}</div>
       </button>`;
     }).join('');
@@ -121,6 +125,7 @@
     szene();
   }
   function weiter() { si++; szene(); }
+  window.__buchJump = (g, i) => { G = BUECHER[g]; gi = g; probeBilder(G); si = i; szene(); };
   function szene() {
     token++; S.stop(); clearTimeout(warten);
     if (si >= G.szenen.length) { fertig(); return; }
@@ -129,7 +134,7 @@
     if (s.raetsel) { raetsel(s.raetsel); return; }
     const t = token;
     const kb = s.kb === 'zoom' ? 'kb-z' : s.kb === 'links' ? 'kb-l' : 'kb-r';
-    rumpf(`<div class="bild bild-wechsel ${kb} ${s.fx ? 'fx-' + s.fx : ''}"><div class="bild-fond"><img src="${bildSrc(s.img)}" alt=""></div><div class="bild-kern"><img src="${bildSrc(s.img)}" alt=""></div></div>
+    rumpf(`<div class="bild bild-wechsel ${kb} ${s.fx ? 'fx-' + s.fx : ''}"><div class="bild-fond">${bildTag(s.img)}</div><div class="bild-kern">${bildTag(s.img)}</div></div>
       <div class="b-unten">
         <button class="b-btn b-pfeil" id="b-vor" aria-label="Ein Bild zurück">◀</button>
         <button class="b-btn b-pfeil" id="b-nach" aria-label="Ein Bild weiter">▶</button>
@@ -201,7 +206,7 @@
 
   // Bild mit tippbaren Zielen (Zwinkerlupe, Schrauben, Klopfen teilen sich das Gerüst)
   function zielFlaeche(r, ziele, opts = {}) {
-    rumpf(`<div class="bild"><div class="bild-fond"><img src="${bildSrc(r.img)}" alt=""></div><div class="bild-kern raetsel-flaeche"><img src="${bildSrc(r.img)}" alt="">
+    rumpf(`<div class="bild"><div class="bild-fond">${bildTag(r.img)}</div><div class="bild-kern raetsel-flaeche">${bildTag(r.img)}
         <svg class="raetsel-svg" viewBox="0 0 400 300">
           ${ziele.map((z, i) => `<g class="ziel" data-i="${i}" style="cursor:pointer">
             <circle cx="${z.x}" cy="${z.y}" r="${Math.max(z.r || 30, 30)}" fill="#fff" opacity=".001"/>
@@ -324,7 +329,6 @@
 
   // ---------- Start ----------
   window.__buch = () => ({ g: gi, s: si, kap: !!buhne.querySelector('.kapitel'), start: !!$('#b-los') });
-  window.__buchJump = i => { si = i; szene(); };
   window.addEventListener('error', e => console.error('Agent0815 Buch', e.message));
   Art.probeImages && Art.probeImages();
   renderStart();

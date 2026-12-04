@@ -80,3 +80,7 @@ body.pausiert .b-pause span { opacity: 1; transform: none; }
 .schraube.fest { transform: rotate(540deg); }
 
 .b-btn.aus { background: rgba(255,255,255,.55); opacity: .8; }
+
+/* Zurück zum Spiel */
+.b-zumspiel { margin-top: 14px; font-size: 1.2rem; padding: 12px 28px; min-height: 60px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.b-zumspiel .ico { font-size: 1.6em; }

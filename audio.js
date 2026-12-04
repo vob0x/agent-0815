@@ -90,6 +90,10 @@ const Audio0815 = (() => {
     muh() { tone({ freq: 160, type: 'sawtooth', dur: 0.9, vol: 0.25, slide: 120, filter: { freq: 500, q: 2 } }); tone({ freq: 240, type: 'sine', dur: 0.9, vol: 0.12, slide: 180 }); },
     car() { tone({ freq: 70, type: 'sawtooth', dur: 0.5, vol: 0.3, slide: 110, filter: { freq: 400 } }); tone({ freq: 70, type: 'sawtooth', dur: 0.5, vol: 0.3, start: 0.6, slide: 110, filter: { freq: 400 } }); tone({ freq: 70, type: 'sawtooth', dur: 0.7, vol: 0.3, start: 1.2, slide: 40, filter: { freq: 400 } }); },
     tick() { tone({ freq: 2000, type: 'square', dur: 0.03, vol: 0.12 }); },
+    kuckuck() { [0, 0.7].forEach(st => { tone({ freq: 740, type: 'sine', dur: 0.22, vol: 0.3, start: st }); tone({ freq: 587, type: 'sine', dur: 0.35, vol: 0.3, start: st + 0.25 }); }); },
+    herz() { [0, 0.18].forEach((st, i) => tone({ freq: 60, type: 'sine', dur: 0.14, vol: i ? 0.3 : 0.45, start: st, slide: 40 })); },
+    tv() { for (let i = 0; i < 6; i++) tone({ freq: 180 + Math.random() * 260, type: 'sawtooth', dur: 0.09, vol: 0.06, start: i * 0.09, filter: { type: 'bandpass', freq: 1200, q: 2 } }); },
+    trompete() { tone({ freq: 466, type: 'sawtooth', dur: 0.6, vol: 0.3, filter: { freq: 2500 } }); tone({ freq: 698, type: 'sawtooth', dur: 0.6, vol: 0.2, filter: { freq: 2500 } }); },
     confetti() { for (let i = 0; i < 8; i++) tone({ freq: 800 + Math.random() * 1200, type: 'sine', dur: 0.15, vol: 0.12, start: i * 0.05 }); },
   };
 
