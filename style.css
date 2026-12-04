@@ -92,10 +92,12 @@ body {
 .map-wrap { background: #fff; border-radius: var(--radius); padding: 8px; box-shadow: var(--shadow); }
 .map-wrap.small .karte { max-height: 46dvh; }
 .karte { width: 100%; height: auto; display: block; }
-.spot { cursor: pointer; transform-box: fill-box; transform-origin: center; transition: transform .15s; }
-.spot.open:hover, .spot.open:active { transform: scale(1.06); }
+.spot { cursor: pointer; }
+/* Skalierung auf dem inneren <g>: ein CSS-transform am .spot selbst würde dessen translate()-Attribut ersetzen (Icon springt nach 0,0) */
+.spot-in { transform-box: fill-box; transform-origin: center; transition: transform .15s; }
+.spot.open:hover .spot-in, .spot.open:active .spot-in { transform: scale(1.06); }
 .spot.locked { cursor: not-allowed; }
-.spot.pulse > circle:nth-child(2) { animation: ring 1.2s infinite; transform-box: fill-box; transform-origin: center; }
+.spot.pulse > .spot-in > circle:nth-child(2) { animation: ring 1.2s infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes ring { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
 .map-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .stars { width: 100%; display: flex; justify-content: center; gap: 4px; }
