@@ -7,7 +7,7 @@
   let state = load();
   let idleTimer = null, deferredInstall = null;
   let cur = { caseId: null, step: 0 };
-  window.__cur = () => ({ c: cur.caseId, s: cur.step, m: !!stage.querySelector('.map-wrap') });
+  window.__cur = () => ({ c: cur.caseId, s: cur.step, m: !!stage.querySelector('.map-wrap:not(.small)') });
   window.__jump = i => { cur.step = i; renderStep(); };
   window.__step = () => cur.caseId == null ? null : JSON.parse(JSON.stringify(CASES[cur.caseId].steps[cur.step] || null));
   window.__steps = () => cur.caseId == null ? null : CASES[cur.caseId].steps.map(s => s.type);
@@ -34,7 +34,7 @@
     $('#tb-sound').textContent = state.sound ? '🔊' : '🔇';
   }
   $('#tb-sound').onclick = () => { state.sound = !state.sound; applySound(); save(); $('#tb-sound').textContent = state.sound ? '🔊' : '🔇'; sfx('tap'); };
-  const CASE_ICONS = () => ['silberglocke', 'eckengucker', 'lauschtrichter', 'generalschluessel', 'nachtbrille'].map((n, i) => Art.icon(n, [Scene0815.svgs.silberglocke(0, 0, 1.3), `<rect x="-22" y="-6" width="44" height="12" rx="4" fill="#C9A227" stroke="#8A6A10"/>`, `<path d="M-20 -14 L14 4 L4 14 Z" fill="#C9A227" stroke="#8A6A10"/>`, `<rect x="-24" y="-5" width="48" height="10" rx="2" fill="#C9A227" stroke="#8A6A10"/><circle cx="-12" r="2.5" fill="#fff"/><circle cx="6" r="2.5" fill="#fff"/>`, `<circle r="14" fill="#5A3A22"/><circle r="6" fill="#C77DFF"/>`][i], 'tb-svg'));
+  const CASE_ICONS = () => ['silberglocke', 'fluestermessgeraet', 'spurensieb', 'wahrheitskompass', 'rueckwaertsuhr'].map((n, i) => Art.icon(n, [Scene0815.svgs.silberglocke(0, 0, 1.3), `<rect x="-22" y="-6" width="44" height="12" rx="4" fill="#C9A227" stroke="#8A6A10"/>`, `<path d="M-20 -14 L14 4 L4 14 Z" fill="#C9A227" stroke="#8A6A10"/>`, `<rect x="-24" y="-5" width="48" height="10" rx="2" fill="#C9A227" stroke="#8A6A10"/><circle cx="-12" r="2.5" fill="#fff"/><circle cx="6" r="2.5" fill="#fff"/>`, `<circle r="14" fill="#5A3A22"/><circle r="6" fill="#C77DFF"/>`][i], 'tb-svg'));
   function applyText() { document.body.classList.toggle('show-text', !!state.showText); }
   $('#tb-parent').onclick = () => parentGate();
   function applySound() { A.setMusic(state.sound && state.music !== false); A.setSfx(state.sound && state.sfx !== false); S.setEnabled(state.sound && state.voice !== false); }
@@ -212,7 +212,9 @@
     async taps(step) {
       if (step.scene) { cur.sceneName = step.scene.name; cur.sceneOpts = step.scene.opts || {}; }
       let k = 0; const total = step.targets.length; const doneSet = new Set();
-      const targets = step.targets.map((t, i) => `<g class="target tap" data-i="${i}" transform="translate(${t.x} ${t.y})"><circle r="${Math.max(t.r || 18, 28)}" fill="#fff" opacity=".001"/><circle class="tring" r="${(t.r || 18) - 2}" fill="none" stroke="#F7941D" stroke-width="3" stroke-dasharray="4 4"/>${t.svg || ''}</g>`).join('');
+      // Trefferfläche gross (Kinderfinger), aber nie über die halbe Distanz zum Nachbarziel
+      const hitR = (t, i) => step.targets.reduce((m, u, j) => j === i ? m : Math.min(m, Math.hypot(u.x - t.x, u.y - t.y) / 2), Math.max(t.r || 18, 28));
+      const targets = step.targets.map((t, i) => `<g class="target tap" data-i="${i}" transform="translate(${t.x} ${t.y})"><circle r="${hitR(t, i)}" fill="#fff" opacity=".001"/><circle class="tring" r="${(t.r || 18) - 2}" fill="none" stroke="#F7941D" stroke-width="3" stroke-dasharray="4 4"/>${t.svg || ''}</g>`).join('');
       stage.innerHTML = `<section class="screen case">
         <div class="scene-wrap"><svg viewBox="${Scene0815.viewBox(cur.sceneName)}" class="scene interactive live" id="taps-svg">${Scene0815.inner(sceneHTML(cur.sceneName, cur.sceneOpts))}<g id="tap-marks"></g>${targets}</svg>${progressDots(0, total)}</div>
         ${bubble(step.intro.who, step.intro.text, 'compact')}
@@ -312,7 +314,7 @@
       const layout = step.layout || 'suspects';
       let wrongs = 0, locked = false;
       const cards = step.options.map((o, i) => {
-        if (layout === 'sound') return `<div class="card sound" role="button" tabindex="0" data-i="${i}"><div class="speaker">🔊</div><div class="card-label">${esc(o.label)}</div><button class="btn btn-mini pick" data-i="${i}"><span class="lbl">Das ist er!</span> ✓</button></div>`;
+        if (layout === 'sound') return `<div class="card sound" role="button" tabindex="0" data-i="${i}">${o.img ? Art.icon(o.img, o.svg || '') : ''}<div class="speaker">🔊</div><div class="card-label">${esc(o.label)}</div><button class="btn btn-mini pick" data-i="${i}"><span class="lbl">${esc(o.pick || 'Das ist er!')}</span> ✓</button></div>`;
         if (layout === 'icons') return `<button class="card icon" data-i="${i}">${o.img ? Art.icon(o.img, o.svg) : `<svg viewBox="-40 -40 80 80" class="card-icon">${o.svg}</svg>`}<div class="card-label">${esc(o.label)}</div></button>`;
         return `<button class="card suspect" data-i="${i}"><div class="card-av">${Art.avatar(o.who)}</div>${o.img ? Art.icon(o.img, o.item, 'card-item') : `<svg viewBox="-24 -24 48 48" class="card-item">${o.item}</svg>`}<div class="card-label">${esc(o.label)}</div></button>`;
       }).join('');
@@ -341,7 +343,7 @@
           el.addEventListener('click', async ev => {
             if (ev.target.closest('.pick')) { pick(i, el); return; }
             if (locked) return; sfx('tap'); stage.querySelectorAll('.pick').forEach(p => p.classList.remove('show'));
-            el.classList.add('playing'); await say(o.text, o.voice); el.classList.remove('playing'); el.querySelector('.pick').classList.add('show');
+            el.classList.add('playing'); if (o.ticks) { for (const ms of o.ticks) { sfx(o.sfx || 'tick'); await sleep(ms); } } else await say(o.text, o.voice); el.classList.remove('playing'); el.querySelector('.pick').classList.add('show');
           });
         } else el.addEventListener('click', () => { if (o.sfx) sfx(o.sfx); pick(i, el); });
       });
@@ -492,8 +494,13 @@
       </section>`;
       wireReplay(step.intro.who, step.intro.text);
       const svg = $('#paper'); const holes = $('#ink-holes'); let down = false; const cur$ = $('#cursor');
+      let lastP = null, lastT = 0, warnT = 0;
       const rub = ev => {
         const p = svgPoint(svg, ev);
+        if (step.maxSpeed) {
+          const t = performance.now(); const v = lastP && t > lastT ? Math.hypot(p.x - lastP.x, p.y - lastP.y) / (t - lastT) : 0; lastP = p; lastT = t;
+          if (v > step.maxSpeed) { if (t - warnT > 2500) { warnT = t; sfx(step.fastSfx || 'wrong'); $('#paper').classList.add('shake'); setTimeout(() => $('#paper') && $('#paper').classList.remove('shake'), 500); say(step.fastSay || 'Zu schnell! Ganz langsam.', 'leyla'); } return; }
+        }
         holes.insertAdjacentHTML('beforeend', `<circle cx="${p.x}" cy="${p.y}" r="${step.brush || 22}"/>`);
         cur$.style.display = ''; cur$.setAttribute('transform', `translate(${p.x} ${p.y})`);
         const cx = Math.floor(p.x / 26), cy = Math.floor(p.y / 26); cells.add(cx + ':' + cy);
@@ -510,7 +517,7 @@
       };
       svg.addEventListener('pointerdown', ev => { down = true; svg.setPointerCapture(ev.pointerId); rub(ev); clearIdle(); });
       svg.addEventListener('pointermove', ev => { if (down) rub(ev); });
-      svg.addEventListener('pointerup', () => { down = false; cur$.style.display = 'none'; if (!done) idleHint(); });
+      svg.addEventListener('pointerup', () => { down = false; lastP = null; cur$.style.display = 'none'; if (!done) idleHint(); });
       const idleHint = () => idle(async () => { $('#finger-hint').style.display = ''; await say(step.hint || 'Reib mit dem Finger über das Papier. Überall.', 'leyla'); });
       await say(step.intro.text, step.intro.who);
       idleHint();
@@ -526,12 +533,11 @@
         
       </section>`;
       wireReplay(step.intro.who, step.intro.text);
-      const names = ['Brunnen', 'Bäckerei', 'See', 'Schule', 'Gartenhaus'];
       stage.querySelectorAll('.spot').forEach(el => { el.querySelectorAll('path[fill="#F7D046"]').forEach(s => s.remove()); });
-      const idleHint = () => idle(async () => { const el = stage.querySelector(`.spot[data-case="${step.order[k]}"]`); el && el.classList.add('pulse'); await say(`Tipp auf ${k === 0 ? 'den Brunnen. Das ist die Nummer eins' : 'den Ort, der leuchtet'}.`, 'leyla'); });
+      const idleHint = () => idle(async () => { const el = stage.querySelector(`.spot[data-case="${step.order[k]}"]`); el && el.classList.add('pulse'); await say(step.hint || 'Tipp auf den Ort, der leuchtet.', 'leyla'); });
       stage.querySelectorAll('.spot').forEach(el => el.addEventListener('click', async () => {
         const id = +el.dataset.case; clearIdle();
-        if (id !== step.order[k]) { sfx('wrong'); el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 500); await say(`Nein, das ist ${names[id] === 'Bäckerei' || names[id] === 'Schule' ? 'die' : names[id] === 'Gartenhaus' ? 'das' : 'der'} ${names[id]}. Schau auf den Zettel: Was kommt als Nummer ${k + 1}?`, 'leyla'); idleHint(); return; }
+        if (id !== step.order[k]) { sfx('wrong'); el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 500); await say('Nein, nicht dort. Immer der Reihe nach.', 'leyla'); idleHint(); return; }
         k++; sfx('pop'); el.classList.remove('pulse'); el.classList.add('picked');
         el.insertAdjacentHTML('beforeend', `<circle r="34" fill="none" stroke="#F7941D" stroke-width="6"/><circle cx="-24" cy="-24" r="14" fill="#F7941D" stroke="#fff" stroke-width="3"/><text x="-24" y="-18" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="Fredoka, Nunito, sans-serif">${k}</text>`);
         stage.querySelector('.dots').outerHTML = progressDots(k, step.order.length);
@@ -539,7 +545,7 @@
           sfx('correct');
           stage.querySelector('.bubble-row').outerHTML = bubble(step.done.who, step.done.text, 'compact'); wireReplay(step.done.who, step.done.text);
           await say(step.done.text, step.done.who); autoNext();
-        } else { await say(names[id] + '. Richtig!', 'nino'); idleHint(); }
+        } else { await say((step.says && step.says[k - 1]) || 'Richtig!', 'nino'); idleHint(); }
       }));
       await say(step.intro.text, step.intro.who);
       idleHint();
@@ -593,7 +599,7 @@
       stage.innerHTML = `<section class="screen case">
         <div class="scene-wrap"><svg viewBox="0 0 400 300" class="scene interactive live" id="hold-svg">${Scene0815.inner(sceneHTML(cur.sceneName, cur.sceneOpts))}
           <g id="noise-icons" class="noise-icons">${(step.noises || []).map((n, i) => `<g transform="translate(${n.x} ${n.y})"><g class="noise" style="--d:${i * 0.3}s"><circle r="16" fill="#fff" opacity=".85"/><text y="6" text-anchor="middle" font-size="18">${n.icon}</text></g></g>`).join('')}</g>
-          <g transform="translate(200 236)"><g class="hold-btn" id="hold-btn"><circle r="46" fill="#F7941D" stroke="#fff" stroke-width="5" class="hold-bg"/><circle r="46" fill="none" stroke="#6DA544" stroke-width="6" id="hold-ring" stroke-dasharray="289" stroke-dashoffset="289" transform="rotate(-90)"/>${Art.hasImg('ico_lauschtrichter') ? `<image href="${Art.IMG.ico_lauschtrichter}" x="-30" y="-30" width="60" height="60"/>` : `<text y="12" text-anchor="middle" font-size="36">👂</text>`}</g></g>
+          <g transform="translate(200 236)"><g class="hold-btn" id="hold-btn"><circle r="46" fill="#F7941D" stroke="#fff" stroke-width="5" class="hold-bg"/><circle r="46" fill="none" stroke="#6DA544" stroke-width="6" id="hold-ring" stroke-dasharray="289" stroke-dashoffset="289" transform="rotate(-90)"/>${Art.hasImg('ico_' + (step.icon || 'fluestermessgeraet')) ? `<image href="${Art.IMG['ico_' + (step.icon || 'fluestermessgeraet')]}" x="-30" y="-30" width="60" height="60"/>` : `<text y="12" text-anchor="middle" font-size="36">👂</text>`}</g></g>
         </svg></div>
         ${bubble(step.intro.who, step.intro.text, 'compact')}
       </section>`;
@@ -615,7 +621,7 @@
       };
       const finish = async () => {
         done = true; stopNoise(); clearIdle(); btn.classList.add('done'); svg.classList.add('quiet');
-        await sleep(500); sfx('miau'); await sleep(600);
+        await sleep(500); if (step.doneSfx) sfx(step.doneSfx); await sleep(600);
         stage.querySelector('.bubble-row').outerHTML = bubble(step.done.who, step.done.text, 'compact'); wireReplay(step.done.who, step.done.text);
         sfx('correct'); await say(step.done.text, step.done.who); autoNext();
       };
@@ -632,7 +638,7 @@
       const T = step.target; let last = 0, done = false, downPt = null;
       stage.innerHTML = `<section class="screen case">
         <div class="scene-wrap"><svg viewBox="0 0 400 300" class="scene interactive live" id="lf-svg">${Scene0815.inner(sceneHTML(cur.sceneName, cur.sceneOpts))}
-          <g id="cone" style="display:none"><circle r="34" fill="#F7941D" opacity=".25"/><circle r="34" fill="none" stroke="#F7941D" stroke-width="3"/>${Art.hasImg('ico_lauschtrichter') ? `<image href="${Art.IMG.ico_lauschtrichter}" x="-22" y="-22" width="44" height="44"/>` : `<text y="9" text-anchor="middle" font-size="26">👂</text>`}<g id="vol"></g></g>
+          <g id="cone" style="display:none"><circle r="34" fill="#F7941D" opacity=".25"/><circle r="34" fill="none" stroke="#F7941D" stroke-width="3"/>${Art.hasImg('ico_' + (step.icon || 'fluestermessgeraet')) ? `<image href="${Art.IMG['ico_' + (step.icon || 'fluestermessgeraet')]}" x="-22" y="-22" width="44" height="44"/>` : `<text y="9" text-anchor="middle" font-size="26">👂</text>`}<g id="vol"></g></g>
         </svg><div class="vol-bar"><div id="vol-fill"></div></div></div>
         ${bubble(step.intro.who, step.intro.text, 'compact')}
       </section>`;

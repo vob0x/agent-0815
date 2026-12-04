@@ -8,11 +8,13 @@ Interaktives Detektiv-Spiel zum Kinderbuch «Agent 0815». PWA, mobile-first, oh
 
 | # | Fall | Buch |
 |---|------|------|
-| 1 | Das verschwundene Glöckchen | Buch 01 |
-| 2 | Der falsche Bäcker | Buch 02 |
-| 3 | Der stumme Zeuge | Buch 03 |
-| 4 | Die verschlossene Werkstatt | Buch 04 |
-| 5 | Die unsichtbare Nachricht | Buch 05 |
+| 1 | Das verschwundene Glöckchen | Geschichte 01 |
+| 2 | Der falsche Bäcker | Geschichte 02 |
+| 3 | Der verschwundene Kater | Geschichte 03 |
+| 4 | Das Geheimnis am See | Geschichte 04 |
+| 5 | Die vertauschten Uhren | Geschichte 05 |
+
+Die Fälle folgen den Final-Fassungen der Geschichten (Inhalt, Reihenfolge, Fakten), kindgerecht gekürzt. Mundart bleibt wie im Buch.
 
 ## Dateien (alles im Hauptordner)
 
@@ -38,6 +40,7 @@ python3 -m http.server 8080
 npm i playwright                          # einmalig
 python3 -m http.server 8080 &
 node test/play.js http://localhost:8080/  # Screenshots in test/shots/
+node test/solve.js http://localhost:8080/ # spielt alle fünf Fälle mit echten Gesten durch
 ```
 
 Der Test rendert jeden Schritt aller fünf Fälle im iPhone-Viewport und meldet JS-Fehler, fehlende Dateien und Sätze ohne Aufnahme. Danach prüft er den Offline-Betrieb (alle Medien im Cache, Neustart ohne Netz).
@@ -45,5 +48,5 @@ Der Test rendert jeden Schritt aller fünf Fälle im iPhone-Viewport und meldet 
 ## Neue Version veröffentlichen
 
 1. Bei jeder Änderung an Code oder Bildern `VERSION` in `sw.js` erhöhen, sonst sehen installierte Apps die alte Fassung.
-2. Neue Stimmen: MP3 als `v_<hash>.mp3` ablegen und in `voice_manifest.json` mit `sprecher|Satz` eintragen. Der Satz muss exakt dem Text in `cases.js` entsprechen.
+2. Neue Stimmen: `GEMINI_API_KEY=… python3 tools/tts.py` liest alle Sätze aus `cases.js` (über `tools/lines.js`), spricht fehlende mit Gemini TTS ein (eine feste Stimme pro Figur) und trägt sie in `voice_manifest.json` ein. Den Schlüssel nie einchecken.
 3. Nach `main` pushen; GitHub Pages veröffentlicht den Hauptordner.

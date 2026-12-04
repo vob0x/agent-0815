@@ -25,7 +25,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   for (let c = 0; c < 5; c++) {
     where = `Fall ${c + 1} Karte`;
-    await page.waitForSelector(`.spot[data-case="${c}"]`, { timeout: 15000 });
+    try { await page.waitForSelector(`.spot[data-case="${c}"]`, { timeout: 15000 }); }
+    catch (e) { const st = await page.evaluate(() => ({ cur: window.__cur(), step: window.__step() && window.__step().type })); problems.push(`Fall ${c + 1}: Karte erscheint nicht (${JSON.stringify(st)})`); break; }
     await sleep(400);
     await clickEl(`.spot[data-case="${c}"]`);
     let lastKey = '', same = 0, finished = false;
@@ -52,7 +53,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
           }
           case 'reveal': {
             await page.waitForSelector('#paper'); const W = s.w || 260, H = s.h || 260;
-            for (let y = 10; y < H; y += 20) { if (!(await page.$('#paper'))) break; const a = await toScreen('#paper', 6, y), b = await toScreen('#paper', W - 6, y); await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(b.x, b.y, { steps: 14 }); await page.mouse.up(); }
+            for (let y = 10; y < H; y += 20) { if (!(await page.$('#paper'))) break; const a = await toScreen('#paper', 6, y), b = await toScreen('#paper', W - 6, y); await page.mouse.move(a.x, a.y); await page.mouse.down();
+              if (s.maxSpeed) { const n = Math.ceil(Math.abs(b.x - a.x) / 4); for (let j = 1; j <= n; j++) { await page.mouse.move(a.x + (b.x - a.x) * j / n, a.y); await sleep(20); } }
+              else await page.mouse.move(b.x, b.y, { steps: 14 });
+              await page.mouse.up(); }
             break;
           }
           case 'hold': { await page.waitForSelector('#hold-btn'); const b = await page.locator('#hold-btn').boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await sleep((s.ms || 3000) + 400); await page.mouse.up(); break; }

@@ -116,6 +116,7 @@ body {
 .card.on { outline: 5px solid var(--orange); transform: scale(1.06); }
 .card.sound { min-height: 150px; }
 .card.sound .speaker { font-size: 2.6rem; width: 76px; height: 76px; border-radius: 50%; background: var(--blue-pale); display: grid; place-items: center; }
+.card.sound .card-icon + .speaker { width: 44px; height: 44px; font-size: 1.4rem; margin-top: -6px; }
 .card.sound.playing .speaker { animation: ring 0.8s infinite; background: var(--blue); }
 .card.sound .pick { display: none; }
 .card.sound .pick.show { display: inline-flex; }

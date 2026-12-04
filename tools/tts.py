@@ -31,12 +31,13 @@ VOICES = {
     'kummer':         ('Algenib',   'Herr Kummer, der Hausmeister. Grummelig, wortkarg, tief, aber im Kern gutmütig.'),
     'schlatter':      ('Pulcherrima', 'Herr Schlatter, ein glatter Antiquitätenhändler. Übertrieben freundliche Verkäuferstimme.'),
     'opa':            ('Achird',    'Opa Ernst, ein alter, weiser Uhrmacher. Warm, langsam, liebevoll, wie eine Stimme aus einem alten Brief.'),
-    'imhof':          ('Iapetus',   'Herr Imhof, etwa dreissig, müde, ängstlich, leise, verlegen. Männerstimme.'),
-    'zuercher':       ('Erinome',   'Frau Zürcher, eine kleine ältere Frau, dünne, schuldbewusste, zittrige Stimme.'),
-    'andermatt':      ('Aoede',     'Frau Andermatt, achtzig Jahre alt, frühere Gemeinderätin. Leise, würdevoll, etwas müde, am Ende lächelnd.'),
+    'imhof':          ('Despina',   'Frau Imhof, Gemeinderätin, etwa fünfundfünfzig. Klare, ruhige, entschlossene Frauenstimme, freundlich, mit Autorität.'),
     'mama':           ('Kore',      'Ninos Mama, arbeitet im Gemeindebüro. Warm, ernst, überrascht. Frauenstimme.'),
-    'vogel':          ('Charon',    'Herr Vogel, Wanderbäcker, gross, laut, lachend. Männerstimme.'),
-    'luca':           ('Enceladus', 'Luca, siebzehn, schüchtern, murmelt, schaut auf den Boden. Junge Männerstimme.'),
+    'moser':          ('Algieba',   'Herr Moser, falscher Bäcker. Übertrieben freundlich, zu glatt, lacht aus der Kehle; wenn er erschrickt, kurz unsicher. Männerstimme.'),
+    'schrotthaendler': ('Alnilam',  'Ein grosser Schrotthändler, ertappt, verlegen, stockend, eigentlich nicht böse. Tiefe Männerstimme.'),
+    'gerster':        ('Rasalgethi', 'Ingenieur Gerster, nervös, steif, spricht knapp und etwas zu schnell, wirkt ertappt. Männerstimme.'),
+    'waelti':         ('Schedar',   'Herr Wälti, achtzig Jahre alt, Museumswärter. Alte, etwas brüchige, aber hellwache Männerstimme, besorgt.'),
+    'hofer':          ('Callirrhoe', 'Frau Hofer, Lehrerin, gestresst, ruft laut und bestimmt. Frauenstimme.'),
 }
 
 
